@@ -3,6 +3,18 @@ Change Log
 
 All relevant, user visible, changes are documented in this file.
 
+[v3.2][] - 2026-12-08
+---------------------
+
+### Fixes
+ - Fix first group specific query being sent one last member interval
+   after a leave, not at once.  A snooping bridge starts its last
+   member timer at the leave, so with the default settings a single
+   lost query or report cut the multicast for the other members on
+   the same port for up to a second.  The group now also times out
+   after robustness × last member interval, 2 sec by default, not 3
+
+
 [v3.1][] - 2026-10-21
 ---------------------
 
@@ -342,7 +354,8 @@ Initial public release.
 Limited IGMPv1/v2/v3 querier with hard-coded query interval, etc.  Put
 interfaces in a .conf file, whitespace separated to enable querier.
 
-[UNRELEASED]: https://github.com/kernelkit/mcd/compare/v3.1...HEAD
+[UNRELEASED]: https://github.com/kernelkit/mcd/compare/v3.2...HEAD
+[v3.2]:       https://github.com/kernelkit/mcd/compare/v3.1...v3.2
 [v3.1]:       https://github.com/kernelkit/mcd/compare/v3.0...v3.1
 [v3.0]:       https://github.com/kernelkit/mcd/compare/v2.4...v3.0
 [v2.4]:       https://github.com/kernelkit/mcd/compare/v2.3...v2.4

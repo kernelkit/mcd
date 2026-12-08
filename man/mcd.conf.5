@@ -33,7 +33,8 @@ Maximum response time hosts get for a General Query, 1 to 1024,
 default 10.  A longer time spreads the reports out.
 .It Cm global-last-member-interval Ar SEC
 Seconds between the group specific queries sent after a leave, 1 to
-1024, default 1.  The number of such queries is the
+1024, default 1.  The first is sent as soon as the leave is heard.
+The number of such queries is the
 .Cm robustness .
 .It Cm robustness Ar NUM
 Tolerance to lost packets, 2 to 10, default 2.  Also the number of
