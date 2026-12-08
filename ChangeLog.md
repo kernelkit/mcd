@@ -3,6 +3,18 @@ Change Log
 
 All relevant, user visible, changes are documented in this file.
 
+[UNRELEASED][]
+--------------
+
+### Fixes
+ - Fix first group specific query being sent one last member interval
+   after a leave, not at once.  A snooping bridge starts its last
+   member timer at the leave, so with the default settings a single
+   lost query or report cut the multicast for the other members on
+   the same port for up to a second.  The group now also times out
+   after robustness × last member interval, 2 sec by default, not 3
+
+
 [v3.1][] - 2026-10-21
 ---------------------
 

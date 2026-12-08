@@ -759,7 +759,7 @@ void accept_leave_message(struct ifi *ifi, const inet_addr_t *src, const inet_ad
 	g->al_queryid = send_query_timer(ifi, g, igmp_last_member_interval,
 					 IGMP_LAST_MEMBER_QUERY_COUNT);
 	g->al_timerid = delete_group_timer(ifi, g, igmp_last_member_interval
-					   * (IGMP_LAST_MEMBER_QUERY_COUNT + 1));
+					   * IGMP_LAST_MEMBER_QUERY_COUNT);
 
 	dbg("Accepted group leave for %s on %s", s3, s1);
 	return;
@@ -1118,15 +1118,21 @@ static void send_query_cb(int timeout, void *arg)
 }
 
 /*
- * Set a timer to send a group-specific query.
+ * Send a group-specific query now and num - 1 more, delay apart.  The
+ * first at once, RFC 3376 sec. 6.6.3.1, bridges time from the leave.
  */
 static int send_query_timer(struct ifi *ifi, struct listaddr *g, int delay, int num)
 {
-    cbk_t *cbk = cbk_new(ifi, g);
+    cbk_t *cbk;
     int tid;
 
+    send_query(ifi, delay, &g->al_addr);
+    if (num <= 1)
+	return 0;
+
+    cbk = cbk_new(ifi, g);
     cbk->delay = delay;
-    cbk->num   = num;
+    cbk->num   = num - 1;
 
     tid = pev_timer_add(delay * 1000000, 0, send_query_cb, cbk);
     pev_timer_set_cb_del(tid, free);
