@@ -46,9 +46,13 @@ tenacious 5 grep -q "$GROUP" "/tmp/$NM/log"
 print "Leaving $GROUP ..."
 kill $member
 wait $member 2>/dev/null
-tenacious 5 grep -q "Group membership timeout for $GROUP on a0" "/tmp/$NM/log"
-grep "leave\|membership timeout" "/tmp/$NM/log"
+for _ in 1 2 3 4 5; do
+    grep -q "Group membership timeout for $GROUP on a0" "/tmp/$NM/log" && break
+    sleep 1
+done
 kill_pids
+cat "/tmp/$NM/log"
+grep -q "Group membership timeout for $GROUP on a0" "/tmp/$NM/log" || FAIL "No group timeout"
 
 # Epoch time of all frames matching a display filter
 frames()
