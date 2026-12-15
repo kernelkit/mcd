@@ -192,11 +192,16 @@ or `mcd` exits.  A link flap or a reload does not touch it.
 
 ### Timers
 
-The query interval, response time and robustness are global settings,
-and the query interval can also be set per interface:
+The query interval, response time, last member interval and robustness
+are global settings.  Each can also be set per interface, for both
+protocols or with an `igmp-` or `mld-` prefix for one of them:
 
     global-query-interval 125
-    iface vlan1 enable query-interval 30
+    iface vlan1 enable query-interval 30 robustness 3
+    iface vlan2 enable igmp-query-interval 30 mld-response-interval 5
+
+Per interface, `robustness` goes on the `iface` line.  At the start of
+a line it is the global setting.
 
 The defaults follow the RFCs and suit most networks.
 

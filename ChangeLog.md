@@ -3,6 +3,24 @@ Change Log
 
 All relevant, user visible, changes are documented in this file.
 
+[UNRELEASED][]
+--------------
+
+### Changes
+ - New `iface` keywords `response-interval`, `last-member-interval`
+   and `robustness`, per interface overrides of the global settings,
+   like `query-interval`.  Per interface, `robustness` goes on the
+   `iface` line, at the start of a line it is the global setting
+ - New `iface` keywords for one protocol only: `igmp-query-interval`,
+   `igmp-response-interval`, `igmp-last-member-interval` and
+   `igmp-robustness`, and the same with `mld-`.  The router timeout,
+   the group membership interval, the startup burst, the last member
+   queries and the values advertised in queries and MRD follow the
+   interface and protocol
+ - `mctl show interfaces json` lists each interface's
+   `response-interval`, `last-member-interval` and `robustness`
+
+
 [v3.2][] - 2026-12-08
 ---------------------
 

@@ -44,6 +44,20 @@ mrd interval|mrd-interval 4;iface eth0 enable|0|is ok
 mrd interval out of range|mrd-interval 3|65|$CONF:1:
 unknown keyword|bogus 1|65|$CONF:1:
 vlan out of range|iface eth0 vlan 5000 enable|65|$CONF:1:
+interface timers|iface eth0 enable query-interval 10 response-interval 4 last-member-interval 2 robustness 3|0|is ok
+igmp and mld timers|iface eth0 enable igmp-query-interval 10 mld-response-interval 4 igmp-last-member-interval 2 mld-robustness 3|0|is ok
+interface timers with vlan|iface br0 enable vlan 10 igmp-robustness 3 vlan 20 mld-query-interval 10|0|is ok
+response interval out of range|iface eth0 enable response-interval 0|65|$CONF:1:
+igmp response interval out of range|iface eth0 enable igmp-response-interval 1025|65|$CONF:1:
+last member interval out of range|iface eth0 enable last-member-interval 1025|65|$CONF:1:
+mld last member interval out of range|iface eth0 enable mld-last-member-interval 0|65|$CONF:1:
+mld query interval out of range|iface eth0 enable mld-query-interval 0|65|$CONF:1:
+interface robustness out of range|iface eth0 enable robustness 1|65|$CONF:1:
+igmp robustness out of range|iface eth0 enable igmp-robustness 11|65|$CONF:1:
+mld robustness out of range|iface eth0 enable mld-robustness 1|65|$CONF:1:
+global robustness after iface|iface eth0 enable;robustness 3|0|is ok
+global robustness after iface, out of range|iface eth0 enable;robustness 11|65|$CONF:2:
+igmp-robustness is not a global setting|igmp-robustness 3|65|$CONF:1:
 missing file|MISSING|66|cannot open
 EOF
 

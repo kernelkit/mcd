@@ -1,5 +1,5 @@
 .\"  -*- nroff -*-
-.Dd October 21, 2026
+.Dd December 15, 2026
 .Dt MCTL 8 SMM
 .Os
 .Sh NAME
@@ -96,6 +96,10 @@ Global settings.
 One row per interface and protocol: VLAN, protocol, elected querier,
 state, query interval, querier timeout, MRD and protocol version.  The
 JSON output also has the interface's
+.Cm response-interval ,
+.Cm last-member-interval ,
+.Cm robustness
+and
 .Cm router-timeout ,
 the other querier present interval.
 .It Cm show groups Op Cm json

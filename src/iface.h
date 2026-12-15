@@ -28,6 +28,9 @@ struct ifi {
     int		     ifi_compat;         /* Protocol generation, GEN_V1 .. GEN_V3 */
     inet_addr_t      ifi_inaddr;         /* Current address of this interface */
     uint32_t	     ifi_query_interval; /* IGMP query interval               */
+    uint32_t	     ifi_response_interval; /* 0: global response interval    */
+    uint32_t	     ifi_last_member_interval; /* 0: global last member intv. */
+    uint32_t	     ifi_robustness;     /* 0: global robustness              */
     struct listaddr *ifi_querier;        /* IGMP querier (one or none)        */
     int		     ifi_timerid;	 /* IGMP query timer           	      */
     int		     ifi_startup_timerid;/* startup query burst timer         */

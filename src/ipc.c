@@ -395,6 +395,9 @@ static int show_igmp_iface(FILE *fp, int family)
 			if (rt_tmo > -1)
 				jprinti(fp, "timeout", rt_tmo, &once);
 			jprinti(fp, "interval", interval, &once);
+			jprinti(fp, "response-interval", iface_response_interval(ifi), &once);
+			jprinti(fp, "last-member-interval", iface_last_member_interval(ifi), &once);
+			jprinti(fp, "robustness", iface_robustness(ifi), &once);
 			jprinti(fp, "router-timeout", oqpi, &once);
 			jprintb(fp, "mrd", ifi->ifi_flags & IFIF_MRD, &once);
 			jprinti(fp, "version", version, &once);

@@ -12,6 +12,7 @@
 #include <glob.h>
 #include <stdio.h>
 #include <stdarg.h>
+#include <stddef.h>
 #include <netdb.h>
 #include <ifaddrs.h>
 
@@ -30,18 +31,29 @@ int                yyparse(void);
 
 static FILE *yyin;
 static int lineno;
+static int bol;			/* token is the first on its line */
 
 static struct ifi *ifi;		/* AF_INET entry being parsed  */
 static struct ifi *twin;	/* its AF_INET6 entry, if any  */
 static struct ifi scrap;
 static int off4, off6;		/* igmp off, mld off           */
 
-/* Apply flag changes to both entries of the interface */
-static void ifset(uint32_t set, uint32_t clr)
+/* Apply flag changes to the entry of @af, both for AF_UNSPEC */
+static void ifset(int af, uint32_t set, uint32_t clr)
 {
-    ifi->ifi_flags = (ifi->ifi_flags & ~clr) | set;
-    if (twin)
+    if (af != AF_INET6)
+	ifi->ifi_flags = (ifi->ifi_flags & ~clr) | set;
+    if (af != AF_INET && twin)
 	twin->ifi_flags = (twin->ifi_flags & ~clr) | set;
+}
+
+/* Set the uint32_t at @off in the entry of @af, both for AF_UNSPEC */
+static void ifval(int af, size_t off, uint32_t val)
+{
+    if (af != AF_INET6)
+	*(uint32_t *)((char *)ifi + off) = val;
+    if (af != AF_INET && twin)
+	*(uint32_t *)((char *)twin + off) = val;
 }
 
 %}
@@ -55,11 +67,12 @@ static void ifset(uint32_t set, uint32_t clr)
 };
 
 %token GLOBAL_QUERY_INTERVAL GLOBAL_QUERY_LAST_MEMBER_INTERVAL GLOBAL_QUERY_RESPONSE_INTERVAL
-%token QUERY_INTERVAL
-%token IGMP_ROBUSTNESS ROUTER_TIMEOUT ROUTER_ALERT TOPOLOGY_QUERY MRD_INTERVAL INCLUDE
+%token GLOBAL_ROBUSTNESS
+%token <num> QUERY_INTERVAL RESPONSE_INTERVAL LAST_MEMBER_INTERVAL ROBUSTNESS MRD
+%token ROUTER_TIMEOUT ROUTER_ALERT TOPOLOGY_QUERY MRD_INTERVAL INCLUDE
 %token NO PHYINT
 %token DISABLE ENABLE IGMPV1 IGMPV2 IGMPV3 STATIC_GROUP PROXY_QUERIER
-%token MLDV1 MLDV2 IGMP MLD MRD
+%token MLDV1 MLDV2 IGMP MLD
 %token VLAN
 %token <num> BOOLEAN
 %token <num> NUMBER
@@ -155,7 +168,7 @@ stmt	: error
 		fatal("Invalid multicast query interval [1,1024]: %d", $2);
 	    igmp_last_member_interval = $2;
 	}
-	| IGMP_ROBUSTNESS NUMBER
+	| GLOBAL_ROBUSTNESS NUMBER
 	{
 	    if ($2 < 2 || $2 > 10)
 		fatal("Invalid multicast robustness value [2,10]: %d", $2);
@@ -167,9 +180,9 @@ ifmods	: /* empty */
 	| ifmods ifmod
 	;
 
-ifmod	: DISABLE		{ ifset(IFIF_DISABLED, 0); }
-	| ENABLE		{ ifset(0, IFIF_DISABLED); }
-	| PROXY_QUERIER		{ ifset(IFIF_PROXY_QUERIER, 0); }
+ifmod	: DISABLE		{ ifset(AF_UNSPEC, IFIF_DISABLED, 0); }
+	| ENABLE		{ ifset(AF_UNSPEC, 0, IFIF_DISABLED); }
+	| PROXY_QUERIER		{ ifset(AF_UNSPEC, IFIF_PROXY_QUERIER, 0); }
 	| IGMPV1		{ ifi->ifi_compat = GEN_V1; }
 	| IGMPV2		{ ifi->ifi_compat = GEN_V2; }
 	| IGMPV3		{ ifi->ifi_compat = GEN_V3; }
@@ -177,7 +190,7 @@ ifmod	: DISABLE		{ ifset(IFIF_DISABLED, 0); }
 	| MLDV2		{ if (twin) twin->ifi_compat = GEN_V3; }
 	| IGMP BOOLEAN	{ off4 = !$2; }
 	| MLD BOOLEAN	{ off6 = !$2; }
-	| MRD BOOLEAN	{ ifset($2 ? IFIF_MRD : 0, $2 ? 0 : IFIF_MRD); }
+	| MRD BOOLEAN	{ ifset($1, $2 ? IFIF_MRD : 0, $2 ? 0 : IFIF_MRD); }
 	| STATIC_GROUP GROUP
 	{
 	    struct listaddr *a;
@@ -202,9 +215,25 @@ ifmod	: DISABLE		{ ifset(IFIF_DISABLED, 0); }
 	{
 	    if ($2 < 1 || $2 > 1024)
 		fatal("Invalid multicast query interval [1,1024]: %d", $2);
-	    ifi->ifi_query_interval = $2;
-	    if (twin)
-		twin->ifi_query_interval = $2;
+	    ifval($1, offsetof(struct ifi, ifi_query_interval), $2);
+	}
+	| RESPONSE_INTERVAL NUMBER
+	{
+	    if ($2 < 1 || $2 > 1024)
+		fatal("Invalid multicast query response interval [1,1024]: %d", $2);
+	    ifval($1, offsetof(struct ifi, ifi_response_interval), $2);
+	}
+	| LAST_MEMBER_INTERVAL NUMBER
+	{
+	    if ($2 < 1 || $2 > 1024)
+		fatal("Invalid multicast last member interval [1,1024]: %d", $2);
+	    ifval($1, offsetof(struct ifi, ifi_last_member_interval), $2);
+	}
+	| ROBUSTNESS NUMBER
+	{
+	    if ($2 < 2 || $2 > 10)
+		fatal("Invalid multicast robustness value [2,10]: %d", $2);
+	    ifval($1, offsetof(struct ifi, ifi_robustness), $2);
 	}
 	| VLAN NUMBER
 	{
@@ -271,6 +300,7 @@ static char *yytoken(void)
         }
 
         q = p;
+        bol = q == buf + strspn(buf, " \t");
         while (*p && *p != ' ' && *p != '\t' && *p != '\n')
             p++;		/* find next whitespace */
         if (*p)		/* not at the end of buf */
@@ -288,8 +318,7 @@ static char *yytoken(void)
 /*
  * List of keywords.  Must have an empty record at the end to terminate
  * list.  If a second value is specified, the first is used at the beginning
- * of the file and the second is used while parsing interfaces (e.g. after
- * the first "phyint" or "tunnel" keyword).
+ * of a line and the second after it, as an interface option.
  */
 static struct keyword {
 	char	*word;
@@ -300,7 +329,17 @@ static struct keyword {
 	{ "global-response-interval",    GLOBAL_QUERY_RESPONSE_INTERVAL, 0 },
 	{ "global-last-member-interval", GLOBAL_QUERY_LAST_MEMBER_INTERVAL, 0 },
 	{ "query-interval",     QUERY_INTERVAL, 0 },
-	{ "robustness",         IGMP_ROBUSTNESS, 0 },
+	{ "igmp-query-interval", QUERY_INTERVAL, 0 },
+	{ "mld-query-interval", QUERY_INTERVAL, 0 },
+	{ "response-interval",  RESPONSE_INTERVAL, 0 },
+	{ "igmp-response-interval", RESPONSE_INTERVAL, 0 },
+	{ "mld-response-interval", RESPONSE_INTERVAL, 0 },
+	{ "last-member-interval", LAST_MEMBER_INTERVAL, 0 },
+	{ "igmp-last-member-interval", LAST_MEMBER_INTERVAL, 0 },
+	{ "mld-last-member-interval", LAST_MEMBER_INTERVAL, 0 },
+	{ "robustness",         GLOBAL_ROBUSTNESS, ROBUSTNESS },
+	{ "igmp-robustness", ROBUSTNESS, 0 },
+	{ "mld-robustness", ROBUSTNESS, 0 },
 	{ "router-timeout",     ROUTER_TIMEOUT, 0 },
 	{ "include",            INCLUDE, 0 },
 	{ "no",                 NO, 0 },
@@ -340,8 +379,16 @@ static int yylex(void)
         return 0;
 
     for (w = words; w->word; w++) {
-        if (!strcmp(q, w->word))
-            return w->val2 ? w->val2 : w->val1;
+        if (!strcmp(q, w->word)) {
+            /* igmp- and mld- variants of an interface option */
+            if (!strncmp(q, "igmp-", 5))
+                yylval.num = AF_INET;
+            else if (!strncmp(q, "mld-", 4))
+                yylval.num = AF_INET6;
+            else
+                yylval.num = AF_UNSPEC;
+            return w->val2 && !bol ? w->val2 : w->val1;
+        }
     }
 
     if (!strcmp(q, "on") || !strcmp(q, "yes")) {
