@@ -361,7 +361,8 @@ static struct keyword {
 	{ "mrd",		MRD, 0 },
 	{ "igmp-mrd", MRD, 0 },
 	{ "mld-mrd", MRD, 0 },
-	{ "static-group",	STATIC_GROUP, 0 },
+	{ "join-group",		STATIC_GROUP, 0 },
+	{ "static-group",	STATIC_GROUP, 0 }, /* compat */
 	{ "proxy-queries",	PROXY_QUERIER, 0}, /* compat */
 	{ "proxy-mode",		PROXY_QUERIER, 0},
 	{ NULL,			0, 0 }

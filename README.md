@@ -180,15 +180,16 @@ is always in proxy mode here:
 
     iface br0 vlan 42 enable
 
-### Static groups
+### Joined groups
 
-    iface vlan1 enable static-group 239.1.1.1 static-group ff05::1
+    iface vlan1 enable join-group 239.1.1.1 join-group ff05::1
 
 `mcd` joins each group in the kernel, which then answers queries for it
 like any other host.  On a bridge this gives the group a permanent host
 membership in the MDB, so it is always forwarded to the bridge itself.
 The membership stays until the group is removed from the configuration
-or `mcd` exits.  A link flap or a reload does not touch it.
+or `mcd` exits.  A link flap or a reload does not touch it.  The old
+name `static-group` still works.
 
 ### Timers
 

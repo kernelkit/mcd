@@ -21,6 +21,8 @@ All relevant, user visible, changes are documented in this file.
    `response-interval`, `last-member-interval` and `robustness`
  - New `iface` keywords `igmp-mrd` and `mld-mrd`, as `mrd` for one
    protocol only
+ - New `iface` keyword `join-group`, the preferred name for
+   `static-group`, which still works
 
 
 [v3.2][] - 2026-12-08

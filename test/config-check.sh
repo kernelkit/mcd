@@ -59,6 +59,7 @@ mld robustness out of range|iface eth0 enable mld-robustness 1|65|$CONF:1:
 global robustness after iface|iface eth0 enable;robustness 3|0|is ok
 global robustness after iface, out of range|iface eth0 enable;robustness 11|65|$CONF:2:
 igmp-robustness is not a global setting|igmp-robustness 3|65|$CONF:1:
+join-group and its alias static-group|iface eth0 enable join-group 239.1.1.1 static-group ff05::1|0|is ok
 missing file|MISSING|66|cannot open
 EOF
 

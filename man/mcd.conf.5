@@ -164,7 +164,7 @@ and the same with
 .Cm mld- .
 When a timer is given more than once for a protocol the last one
 applies.
-.It Cm static-group Ar GROUP
+.It Cm join-group Ar GROUP
 Join an IPv4 or IPv6 group on the interface, can be given more than
 once.  The kernel then answers queries for the group like any host, so
 a bridge keeps a permanent host membership for it in the MDB and always
@@ -172,7 +172,9 @@ forwards it to itself.  The membership stays until the group is
 removed from the configuration or
 .Nm mcd
 exits, a link flap or a reload does not touch it.  Not supported in
-raw VLAN mode.
+raw VLAN mode.  The old name
+.Cm static-group
+is accepted too.
 .It Cm vlan Ar VID
 Raw VLAN mode on a VLAN filtering bridge, 1 to 4094.  The querier runs
 on that VLAN of the bridge without a VLAN interface on top, by injecting
@@ -212,9 +214,9 @@ iface vlan3 enable proxy-mode
 iface br0 vlan 42 enable
 .Ed
 .Pp
-Static groups, and per interface snippets in a directory:
+Joined groups, and per interface snippets in a directory:
 .Bd -literal -offset indent
-iface vlan1 enable static-group 239.1.1.1 static-group ff05::1
+iface vlan1 enable join-group 239.1.1.1 join-group ff05::1
 include /etc/mc.d/*.conf
 .Ed
 .Sh SEE ALSO
