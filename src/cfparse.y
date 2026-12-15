@@ -359,6 +359,8 @@ static struct keyword {
 	{ "igmp",		IGMP, 0 },
 	{ "mld",		MLD, 0 },
 	{ "mrd",		MRD, 0 },
+	{ "igmp-mrd", MRD, 0 },
+	{ "mld-mrd", MRD, 0 },
 	{ "static-group",	STATIC_GROUP, 0 },
 	{ "proxy-queries",	PROXY_QUERIER, 0}, /* compat */
 	{ "proxy-mode",		PROXY_QUERIER, 0},

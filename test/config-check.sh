@@ -42,6 +42,7 @@ include with no match|include /tmp/$NM/nosuch/*.conf;iface eth0 enable|0|is ok
 bad value, on line 2|# comment;global-query-interval 0|65|$CONF:2:
 mrd interval|mrd-interval 4;iface eth0 enable|0|is ok
 mrd interval out of range|mrd-interval 3|65|$CONF:1:
+mrd per protocol|iface eth0 enable igmp-mrd on mld-mrd off|0|is ok
 unknown keyword|bogus 1|65|$CONF:1:
 vlan out of range|iface eth0 vlan 5000 enable|65|$CONF:1:
 interface timers|iface eth0 enable query-interval 10 response-interval 4 last-member-interval 2 robustness 3|0|is ok

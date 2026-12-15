@@ -127,6 +127,10 @@ backup querier, RFC 4286 \(sc3.  An interface in proxy mode has no
 address to advertise and sends nothing.  Advertisements from other routers are listed by
 .Xr mctl 8
 .Cm show routers .
+.It Cm igmp-mrd on | off , mld-mrd on | off
+As
+.Cm mrd ,
+for one protocol only.
 .It Cm proxy-mode
 Send proxy queries, from 0.0.0.0 or ::, which never win an election.
 This makes

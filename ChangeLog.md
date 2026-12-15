@@ -19,6 +19,8 @@ All relevant, user visible, changes are documented in this file.
    interface and protocol
  - `mctl show interfaces json` lists each interface's
    `response-interval`, `last-member-interval` and `robustness`
+ - New `iface` keywords `igmp-mrd` and `mld-mrd`, as `mrd` for one
+   protocol only
 
 
 [v3.2][] - 2026-12-08
