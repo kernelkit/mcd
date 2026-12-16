@@ -67,6 +67,7 @@ struct listaddr {
     inet_addr_t      al_addr;		/* local group or neighbor address  */
     uint32_t	     al_mtime;		/* mtime from virtual_time, for IPC */
     time_t	     al_ctime;		/* entry creation time		    */
+    time_t	     al_expires;	/* when the membership times out    */
     inet_addr_t      al_reporter;	/* a host which reported membership */
     int		     al_timerid;	/* timer for group membership	    */
     int		     al_queryid;	/* timer for repeated leave query   */

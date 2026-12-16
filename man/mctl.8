@@ -104,6 +104,10 @@ and
 the other querier present interval.
 .It Cm show groups Op Cm json
 IGMP and MLD group memberships, as seen by the bridge.
+.It Cm show members Op Cm json
+Group memberships mcd has learned from the reports on each interface,
+and its static groups: group, last reporter, protocol version of the
+group, uptime and seconds until the membership times out.
 .It Cm show router-ports Op Cm json
 Multicast router ports, grouped per bridge.
 .It Cm show routers Op Cm json

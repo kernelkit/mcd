@@ -43,6 +43,16 @@ socat -u UDP4-RECV:5000,ip-add-membership=$GROUP:b0 /dev/null &
 member=$!
 tenacious 5 grep -q "$GROUP" "/tmp/$NM/log"
 
+print "Verifying mctl show members ..."
+../src/mctl -p -u "/tmp/$NM/sock" show members
+../src/mctl -u "/tmp/$NM/sock" show members json > "/tmp/$NM/members.json"
+cat "/tmp/$NM/members.json"
+if command -v jq >/dev/null; then
+    jq -e --arg g "$GROUP" 'any(.[]; .interface == "a0" and .family == "ipv4" and .group == $g
+           and ."last-reporter" == "192.168.0.2" and .static == false and .timeout > 0 and .uptime >= 0)' \
+       "/tmp/$NM/members.json" >/dev/null || FAIL "$GROUP missing from show members"
+fi
+
 print "Leaving $GROUP ..."
 kill $member
 wait $member 2>/dev/null

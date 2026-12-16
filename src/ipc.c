@@ -50,6 +50,7 @@ enum {
 	IPC_MDB,
 	IPC_ROUTER_PORTS,
 	IPC_MRD_ROUTERS,
+	IPC_MEMBERS,
 };
 
 struct ipcmd {
@@ -63,6 +64,7 @@ struct ipcmd {
 	{ IPC_VERSION,      "version", NULL, "Show daemon version" },
 	{ IPC_IGMP_GRP,     "show groups", "[json]", "Show IGMP/MLD group memberships" },
 	{ IPC_IGMP_IFACE,   "show interfaces", "[json]", "Show IGMP/MLD interface status" },
+	{ IPC_MEMBERS,      "show members", "[json]", "Show group memberships learned per interface" },
 	{ IPC_ROUTER_PORTS, "show router-ports", "[json]", "Show multicast router ports per bridge" },
 	{ IPC_MRD_ROUTERS,  "show routers", "[json]", "Show multicast routers heard, RFC 4286" },
 	{ IPC_STATUS,       "show status", "[json]", "Show daemon status (default)" },
@@ -487,6 +489,71 @@ static int show_mrd_routers(FILE *fp)
 	return 0;
 }
 
+static int show_members(FILE *fp)
+{
+	time_t now = time(NULL);
+	struct ifi *ifi;
+	int first = 1;
+
+	if (json) {
+		fprintf(fp, "[\n");
+		prefix += 2;
+	} else
+		fprintf(fp, "%-15s%4s  %-5s  %-27s  %-27s  %3s  %7s  %7s=\n", "Interface", "VID",
+			"Proto", "Group", "Reporter", "Ver", "Uptime", "Timeout");
+
+	for (ifi = config_iface_iter(1); ifi; ifi = config_iface_iter(0)) {
+		struct listaddr *g;
+
+		TAILQ_FOREACH(g, &ifi->ifi_groups, al_link) {
+			int is_static = g->al_flags & NBRF_STATIC_GROUP;
+			int timeout = g->al_expires > now ? (int)(g->al_expires - now) : 0;
+			int uptime = (int)(now - g->al_ctime);
+			int version = iface_pv(ifi, g->al_pv);
+
+			inet_addr_fmt(&g->al_addr, s1, sizeof(s1));
+			inet_addr_fmt(&g->al_reporter, s2, sizeof(s2));
+			if (json) {
+				int once = 1;
+
+				fprintf(fp, "%s%*s{\n", first ? "" : ",\n", prefix, "");
+				prefix += 2;
+				jprint(fp, "interface", ifi->ifi_name, &once);
+				jprint(fp, "family", ifi->ifi_family == AF_INET6 ? "ipv6" : "ipv4", &once);
+				if (ifi->ifi_vlan)
+					jprinti(fp, "vid", ifi->ifi_vlan, &once);
+				jprint(fp, "group", s1, &once);
+				jprintb(fp, "static", is_static, &once);
+				if (!is_static) {
+					jprint(fp, "last-reporter", s2, &once);
+					jprinti(fp, "timeout", timeout, &once);
+				}
+				jprinti(fp, "uptime", uptime, &once);
+				jprinti(fp, "version", version, &once);
+				prefix -= 2;
+				fprintf(fp, "\n%*s}", prefix, "");
+			} else {
+				char vlan[5] = { 0 }, tmo[10] = "None";
+
+				if (ifi->ifi_vlan)
+					snprintf(vlan, sizeof(vlan), "%4d", ifi->ifi_vlan);
+				if (!is_static)
+					snprintf(tmo, sizeof(tmo), "%d", timeout);
+				fprintf(fp, "%-15s%4s  %-5s  %-27s  %-27s  %3d  %7d  %7s\n", ifi->ifi_name, vlan,
+					iface_proto(ifi), s1, is_static ? "static" : s2, version, uptime, tmo);
+			}
+			first = 0;
+		}
+	}
+
+	if (json) {
+		prefix -= 2;
+		fprintf(fp, "\n%*s]", prefix, "");
+	}
+
+	return 0;
+}
+
 static int show_igmp(FILE *fp)
 {
 	int rc = 0;
@@ -736,6 +803,10 @@ static void ipc_handle(int sd, void *arg)
 
 	case IPC_MRD_ROUTERS:
 		ipc_show(client, show_mrd_routers, cmd, sizeof(cmd));
+		break;
+
+	case IPC_MEMBERS:
+		ipc_show(client, show_members, cmd, sizeof(cmd));
 		break;
 
 	case IPC_COMPAT:

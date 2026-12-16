@@ -23,6 +23,8 @@ All relevant, user visible, changes are documented in this file.
    protocol only
  - New `iface` keyword `join-group`, the preferred name for
    `static-group`, which still works
+ - New `mctl show members [json]`, the group memberships learned from
+   the reports on each interface: last reporter, uptime and timeout
 
 
 [v3.2][] - 2026-12-08

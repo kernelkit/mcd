@@ -1104,6 +1104,7 @@ static int delete_group_timer(struct ifi *ifi, struct listaddr *g, int tmo)
     int tid;
 
     tid = pev_timer_add(tmo * 1000000, 0, delete_group_cb, cbk_new(ifi, g));
+    g->al_expires = time(NULL) + tmo;
     pev_timer_set_cb_del(tid, free);
 
     return tid;
