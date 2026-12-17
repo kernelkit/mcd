@@ -29,6 +29,11 @@ All relevant, user visible, changes are documented in this file.
  - New `mctl show members [json]`, the group memberships learned from
    the reports on each interface: last reporter, uptime and timeout
 
+### Fixes
+ - Fix missed membership reports on interfaces that are not bridges.
+   A network card only passes the multicast groups its host has
+   joined, and reports are sent to other groups
+
 
 [v3.2][] - 2026-12-08
 ---------------------
