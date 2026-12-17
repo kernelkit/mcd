@@ -28,6 +28,9 @@ struct ifi {
     int		     ifi_compat;         /* Protocol generation, GEN_V1 .. GEN_V3 */
     inet_addr_t      ifi_inaddr;         /* Current address of this interface */
     uint32_t	     ifi_query_interval; /* IGMP query interval               */
+    uint32_t	     ifi_response_interval; /* 0: global response interval    */
+    uint32_t	     ifi_last_member_interval; /* 0: global last member intv. */
+    uint32_t	     ifi_robustness;     /* 0: global robustness              */
     struct listaddr *ifi_querier;        /* IGMP querier (one or none)        */
     int		     ifi_timerid;	 /* IGMP query timer           	      */
     int		     ifi_startup_timerid;/* startup query burst timer         */
@@ -64,6 +67,7 @@ struct listaddr {
     inet_addr_t      al_addr;		/* local group or neighbor address  */
     uint32_t	     al_mtime;		/* mtime from virtual_time, for IPC */
     time_t	     al_ctime;		/* entry creation time		    */
+    time_t	     al_expires;	/* when the membership times out    */
     inet_addr_t      al_reporter;	/* a host which reported membership */
     int		     al_timerid;	/* timer for group membership	    */
     int		     al_queryid;	/* timer for repeated leave query   */

@@ -251,7 +251,7 @@ void send_mld_query(const struct ifi *ifi, int qri, const inet_addr_t *group)
 	query->mrc = htons(qri * 1000);
     } else {
 	query->mrc  = htons(mld_mrc_code(qri * 1000));
-	query->qrv  = igmp_robustness & 7;
+	query->qrv  = iface_robustness(ifi) & 7;
 	query->qqic = igmp_floating_point(ifi->ifi_query_interval);
     }
     query->csum = icmp6_cksum(src, dst, query, qlen);

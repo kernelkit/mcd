@@ -64,7 +64,7 @@ static void send_mrd(const struct ifi *ifi, int msg)
     if (msg == MRD_ADVERT) {
 	body.interval = mrd_interval;
 	body.qqi = htons(ifi->ifi_query_interval);
-	body.qrv = htons(ifi->ifi_compat == GEN_V1 ? 0 : igmp_robustness);
+	body.qrv = htons(ifi->ifi_compat == GEN_V1 ? 0 : iface_robustness(ifi));
     }
 
     if (ifi->ifi_family == AF_INET6) {

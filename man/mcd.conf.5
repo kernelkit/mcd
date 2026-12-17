@@ -1,5 +1,5 @@
 .\"  -*- nroff -*-
-.Dd October 21, 2026
+.Dd December 15, 2026
 .Dt MCD.CONF 5
 .Os
 .Sh NAME
@@ -23,7 +23,9 @@ directive with its flags.  Comments start with
 .Dq #
 and run to the end of line.
 .Sh GLOBAL SETTINGS
-These apply to both IGMP and MLD, and to all interfaces.
+These apply to both IGMP and MLD, and to all interfaces.  The query,
+response and last member intervals and the robustness can also be set
+per interface, see below.
 .Bl -tag -width Ds
 .It Cm global-query-interval Ar SEC
 Seconds between General Queries when elected querier, 1 to 1024,
@@ -43,7 +45,10 @@ queries in the startup burst.
 Time to wait for a silent querier before taking over, the other
 querier present interval, 1 to 1024.  When unset it is calculated per
 interface, RFC 3376 \(sc8.5, from the interface's own
-.Cm query-interval
+.Cm query-interval ,
+.Cm response-interval
+and
+.Cm robustness
 when set:
 .Bd -literal -offset indent
 robustness * query-interval + response-interval / 2
@@ -122,7 +127,11 @@ backup querier, RFC 4286 \(sc3.  An interface in proxy mode has no
 address to advertise and sends nothing.  Advertisements from other routers are listed by
 .Xr mctl 8
 .Cm show routers .
-.It Cm proxy-mode
+.It Cm igmp-mrd on | off , mld-mrd on | off
+As
+.Cm mrd ,
+for one protocol only.
+.It Cm proxy-mode Op Cm on | off
 Send proxy queries, from 0.0.0.0 or ::, which never win an election.
 This makes
 .Nm mcd
@@ -130,10 +139,36 @@ a backup querier on LANs that have a multicast router.  An interface
 without an address is always in proxy mode.  The old name
 .Cm proxy-queries
 is accepted too.
+.It Cm igmp-proxy-mode on | off , mld-proxy-mode on | off
+As
+.Cm proxy-mode ,
+for one protocol only.
 .It Cm query-interval Ar SEC
 Per interface override of
 .Cm global-query-interval .
-.It Cm static-group Ar GROUP
+.It Cm response-interval Ar SEC
+Per interface override of
+.Cm global-response-interval .
+.It Cm last-member-interval Ar SEC
+Per interface override of
+.Cm global-last-member-interval .
+.It Cm robustness Ar NUM
+Per interface override of the global
+.Cm robustness ,
+2 to 10.  Give it on the same line as
+.Cm iface .
+At the start of a line it is the global setting.
+.It Cm igmp- Ns Ar TIMER Ar VALUE , Cm mld- Ns Ar TIMER Ar VALUE
+Any of the four timers above for one protocol only:
+.Cm igmp-query-interval ,
+.Cm igmp-response-interval ,
+.Cm igmp-last-member-interval ,
+.Cm igmp-robustness ,
+and the same with
+.Cm mld- .
+When a timer is given more than once for a protocol the last one
+applies.
+.It Cm join-group Ar GROUP
 Join an IPv4 or IPv6 group on the interface, can be given more than
 once.  The kernel then answers queries for the group like any host, so
 a bridge keeps a permanent host membership for it in the MDB and always
@@ -141,7 +176,9 @@ forwards it to itself.  The membership stays until the group is
 removed from the configuration or
 .Nm mcd
 exits, a link flap or a reload does not touch it.  Not supported in
-raw VLAN mode.
+raw VLAN mode.  The old name
+.Cm static-group
+is accepted too.
 .It Cm vlan Ar VID
 Raw VLAN mode on a VLAN filtering bridge, 1 to 4094.  The querier runs
 on that VLAN of the bridge without a VLAN interface on top, by injecting
@@ -170,15 +207,20 @@ IGMP only, with a shorter query interval:
 iface br0 enable mld off query-interval 30
 .Ed
 .Pp
+Different timers for IGMP and MLD on the same interface:
+.Bd -literal -offset indent
+iface vlan1 enable igmp-query-interval 30 mld-query-interval 60
+.Ed
+.Pp
 A backup querier, and a querier on VLAN 42 of a filtering bridge:
 .Bd -literal -offset indent
 iface vlan3 enable proxy-mode
 iface br0 vlan 42 enable
 .Ed
 .Pp
-Static groups, and per interface snippets in a directory:
+Joined groups, and per interface snippets in a directory:
 .Bd -literal -offset indent
-iface vlan1 enable static-group 239.1.1.1 static-group ff05::1
+iface vlan1 enable join-group 239.1.1.1 join-group ff05::1
 include /etc/mc.d/*.conf
 .Ed
 .Sh SEE ALSO

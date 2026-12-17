@@ -209,6 +209,10 @@ static struct sock *sock_open(const struct ifi *ifi)
 	.sll_protocol = htons(ifi->ifi_family == AF_INET6 ? ETH_P_IPV6 : ETH_P_IP),
 	.sll_ifindex  = ifi->ifi_index,
     };
+    struct packet_mreq mreq = {
+	.mr_ifindex = ifi->ifi_index,
+	.mr_type    = PACKET_MR_ALLMULTI,
+    };
     struct sock *sock;
     int ena = 1;
 
@@ -240,6 +244,10 @@ static struct sock *sock_open(const struct ifi *ifi)
 	err("failed binding socket to interface %s", ifi->ifi_name);
 	exit(EX_OSERR);
     }
+
+    /* A NIC drops the groups nobody on the host has joined, reports go to them */
+    if (setsockopt(sock->sd, SOL_PACKET, PACKET_ADD_MEMBERSHIP, &mreq, sizeof(mreq)) < 0)
+	warn("failed enabling all multicast on %s, may miss reports", ifi->ifi_name);
 
     sock->id = pev_sock_add(sock->sd, sock_read, sock);
     if (sock->id == -1) {

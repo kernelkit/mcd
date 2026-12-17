@@ -193,7 +193,7 @@ size_t build_ipv4(uint8_t *buf, uint32_t src, uint32_t dst, short unsigned int d
     return len;
 }
 
-static size_t build_query(uint8_t *buf, int qri, int interval, uint32_t group, int datalen)
+static size_t build_query(uint8_t *buf, int qri, int qrv, int interval, uint32_t group, int datalen)
 {
     struct igmpv3_query *igmp = (struct igmpv3_query *)buf;
     size_t igmp_len = IGMP_MINLEN + datalen;
@@ -205,7 +205,7 @@ static size_t build_query(uint8_t *buf, int qri, int interval, uint32_t group, i
     igmp->group = group;
     if (datalen >= 4) {
         igmp->code = igmp_floating_point(code);
-        igmp->qrv  = igmp_robustness;
+        igmp->qrv  = qrv;
         igmp->qqic = igmp_floating_point(interval);
     } else
         igmp->code = code;
@@ -240,7 +240,7 @@ void send_igmp_query(const struct ifi *ifi, int qri, const inet_addr_t *group)
     ETHER_MAP_IP_MULTICAST(&dst, dmac);
     len  = build_ether(send_buf, ifi, dmac, ETH_P_IP);
     len += build_ipv4(send_buf + len, src, dst, IGMP_MINLEN + datalen);
-    len += build_query(send_buf + len, qri, ifi->ifi_query_interval, grp, datalen);
+    len += build_query(send_buf + len, qri, iface_robustness(ifi), ifi->ifi_query_interval, grp, datalen);
 
     inet_fmt(src, s1, sizeof(s1));
     inet_fmt(dst, s2, sizeof(s2));

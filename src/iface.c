@@ -130,6 +130,21 @@ uint32_t iface_query_interval(const struct ifi *ifi)
     return ifi && ifi->ifi_query_interval ? ifi->ifi_query_interval : igmp_query_interval;
 }
 
+uint32_t iface_response_interval(const struct ifi *ifi)
+{
+    return ifi && ifi->ifi_response_interval ? ifi->ifi_response_interval : igmp_response_interval;
+}
+
+uint32_t iface_last_member_interval(const struct ifi *ifi)
+{
+    return ifi && ifi->ifi_last_member_interval ? ifi->ifi_last_member_interval : igmp_last_member_interval;
+}
+
+uint32_t iface_robustness(const struct ifi *ifi)
+{
+    return ifi && ifi->ifi_robustness ? ifi->ifi_robustness : igmp_robustness;
+}
+
 /*
  * Other querier present interval, RFC 3376 section 8.5 and RFC 3810
  * section 9.5, from the interface's own query interval.  The global
@@ -140,13 +155,13 @@ uint32_t iface_router_timeout(const struct ifi *ifi)
     if (router_timeout)
 	return router_timeout;
 
-    return igmp_robustness * iface_query_interval(ifi) + igmp_response_interval / 2;
+    return iface_robustness(ifi) * iface_query_interval(ifi) + iface_response_interval(ifi) / 2;
 }
 
 /* Group membership interval, RFC 3376 section 8.4, RFC 3810 section 9.4 */
 static uint32_t iface_group_interval(const struct ifi *ifi)
 {
-    return igmp_robustness * iface_query_interval(ifi) + igmp_response_interval;
+    return iface_robustness(ifi) * iface_query_interval(ifi) + iface_response_interval(ifi);
 }
 
 static void querier_del(struct ifi *ifi)
@@ -483,7 +498,7 @@ static void query_groups(int period, void *arg)
 	return;
 
     if (ifi->ifi_flags & IFIF_IGMP_QUERIER)
-	send_query(ifi, igmp_response_interval, NULL);
+	send_query(ifi, iface_response_interval(ifi), NULL);
 }
 
 /*
@@ -603,7 +618,7 @@ void accept_membership_query(struct ifi *ifi, const inet_addr_t *src, const inet
 		g->al_timerid = pev_timer_del(g->al_timerid);
 
 	    /* setup a timeout to remove the group membership */
-	    g->al_timerid = delete_group_timer(ifi, g, IGMP_LAST_MEMBER_QUERY_COUNT * tmo);
+	    g->al_timerid = delete_group_timer(ifi, g, IGMP_LAST_MEMBER_QUERY_COUNT(ifi) * tmo);
 
 	    dbg("Timer for grp %s on %s set to %d", s2, ifi->ifi_name,
 		pev_timer_get(g->al_timerid) / 1000);
@@ -756,10 +771,10 @@ void accept_leave_message(struct ifi *ifi, const inet_addr_t *src, const inet_ad
 	    g->al_timerid = pev_timer_del(g->al_timerid);
 
 	/** send a group specific query **/
-	g->al_queryid = send_query_timer(ifi, g, igmp_last_member_interval,
-					 IGMP_LAST_MEMBER_QUERY_COUNT);
-	g->al_timerid = delete_group_timer(ifi, g, igmp_last_member_interval
-					   * IGMP_LAST_MEMBER_QUERY_COUNT);
+	g->al_queryid = send_query_timer(ifi, g, iface_last_member_interval(ifi),
+					 IGMP_LAST_MEMBER_QUERY_COUNT(ifi));
+	g->al_timerid = delete_group_timer(ifi, g, iface_last_member_interval(ifi)
+					   * IGMP_LAST_MEMBER_QUERY_COUNT(ifi));
 
 	dbg("Accepted group leave for %s on %s", s3, s1);
 	return;
@@ -903,7 +918,7 @@ static void startup_query_cb(int timeout, void *arg)
     if (!ifi || !(ifi->ifi_flags & IFIF_IGMP_QUERIER))
 	goto end;
 
-    send_query(ifi, igmp_response_interval, NULL);
+    send_query(ifi, iface_response_interval(ifi), NULL);
     if (--cbk->num > 0) {
 	pev_timer_set(ifi->ifi_startup_timerid, cbk->delay * 1000000);
 	return;
@@ -915,7 +930,7 @@ end:
 }
 
 /*
- * Schedule the startup query burst: igmp_robustness - 1 additional queries
+ * Schedule the startup query burst: robustness - 1 additional queries
  * (the first was already sent) at Startup Query Interval (Query Interval / 4).
  */
 static void startup_query_timer(struct ifi *ifi)
@@ -924,11 +939,11 @@ static void startup_query_timer(struct ifi *ifi)
     uint32_t sqi = qi / 4 > 0 ? qi / 4 : 1;
     cbk_t *cbk;
 
-    if (igmp_robustness <= 1)
+    if (IGMP_STARTUP_QUERY_COUNT(ifi) <= 1)
 	return;
 
     cbk = cbk_new(ifi, NULL);
-    cbk->num     = igmp_robustness - 1;
+    cbk->num     = IGMP_STARTUP_QUERY_COUNT(ifi) - 1;
     cbk->delay   = sqi;
 
     if (ifi->ifi_startup_timerid > 0)
@@ -944,7 +959,7 @@ static void startup_query_timer(struct ifi *ifi)
  */
 static void querier_start(struct ifi *ifi)
 {
-    send_query(ifi, igmp_response_interval, NULL);
+    send_query(ifi, iface_response_interval(ifi), NULL);
     startup_query_timer(ifi);
 }
 
@@ -1089,6 +1104,7 @@ static int delete_group_timer(struct ifi *ifi, struct listaddr *g, int tmo)
     int tid;
 
     tid = pev_timer_add(tmo * 1000000, 0, delete_group_cb, cbk_new(ifi, g));
+    g->al_expires = time(NULL) + tmo;
     pev_timer_set_cb_del(tid, free);
 
     return tid;

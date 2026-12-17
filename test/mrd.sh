@@ -80,6 +80,20 @@ check "MLD advertisements, 3 initial and 1 solicited"  4 4 151
 check "IGMP terminations" 1 1 0x32
 check "MLD terminations"  1 1 153
 
+print "Starting mcd with igmp-mrd on ..."
+run "igmp-mrd on" 3
+stop
+types
+check "IGMP advertisements with igmp-mrd on" 1 4 0x30
+check "MLD advertisements with igmp-mrd on"  0 0 151
+
+print "Starting mcd with mrd on mld-mrd off ..."
+run "mrd on mld-mrd off" 3
+stop
+types
+check "IGMP advertisements with mld-mrd off" 1 4 0x30
+check "MLD advertisements with mld-mrd off"  0 0 151
+
 print "Starting mcd without mrd ..."
 run "" 3
 stop

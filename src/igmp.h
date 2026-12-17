@@ -14,9 +14,9 @@
 #define	IGMP_ROBUSTNESS_DEFAULT			2
 #define	IGMP_QUERY_INTERVAL_DEFAULT		125
 #define	IGMP_QUERY_RESPONSE_INTERVAL		10
-#define	IGMP_STARTUP_QUERY_COUNT		igmp_robustness
+#define	IGMP_STARTUP_QUERY_COUNT(ifi)		iface_robustness(ifi)
 #define	IGMP_LAST_MEMBER_INTERVAL_DEFAULT	1
-#define	IGMP_LAST_MEMBER_QUERY_COUNT		igmp_robustness
+#define	IGMP_LAST_MEMBER_QUERY_COUNT(ifi)	iface_robustness(ifi)
 
 /*
  * OLD_AGE_THRESHOLD is the number of IGMP_QUERY_INTERVAL's to remember the

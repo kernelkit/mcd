@@ -3,6 +3,38 @@ Change Log
 
 All relevant, user visible, changes are documented in this file.
 
+[UNRELEASED][]
+--------------
+
+### Changes
+ - New `iface` keywords `response-interval`, `last-member-interval`
+   and `robustness`, per interface overrides of the global settings,
+   like `query-interval`.  Per interface, `robustness` goes on the
+   `iface` line, at the start of a line it is the global setting
+ - New `iface` keywords for one protocol only: `igmp-query-interval`,
+   `igmp-response-interval`, `igmp-last-member-interval` and
+   `igmp-robustness`, and the same with `mld-`.  The router timeout,
+   the group membership interval, the startup burst, the last member
+   queries and the values advertised in queries and MRD follow the
+   interface and protocol
+ - `mctl show interfaces json` lists each interface's
+   `response-interval`, `last-member-interval` and `robustness`
+ - New `iface` keywords `igmp-mrd` and `mld-mrd`, as `mrd` for one
+   protocol only
+ - New `iface` keyword `join-group`, the preferred name for
+   `static-group`, which still works
+ - New `iface` keywords `igmp-proxy-mode` and `mld-proxy-mode`, as
+   `proxy-mode` for one protocol only.  All three take an optional
+   `on` or `off`
+ - New `mctl show members [json]`, the group memberships learned from
+   the reports on each interface: last reporter, uptime and timeout
+
+### Fixes
+ - Fix missed membership reports on interfaces that are not bridges.
+   A network card only passes the multicast groups its host has
+   joined, and reports are sent to other groups
+
+
 [v3.2][] - 2026-12-08
 ---------------------
 
