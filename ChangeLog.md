@@ -23,6 +23,9 @@ All relevant, user visible, changes are documented in this file.
    protocol only
  - New `iface` keyword `join-group`, the preferred name for
    `static-group`, which still works
+ - New `iface` keywords `igmp-proxy-mode` and `mld-proxy-mode`, as
+   `proxy-mode` for one protocol only.  All three take an optional
+   `on` or `off`
  - New `mctl show members [json]`, the group memberships learned from
    the reports on each interface: last reporter, uptime and timeout
 

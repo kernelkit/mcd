@@ -131,7 +131,7 @@ address to advertise and sends nothing.  Advertisements from other routers are l
 As
 .Cm mrd ,
 for one protocol only.
-.It Cm proxy-mode
+.It Cm proxy-mode Op Cm on | off
 Send proxy queries, from 0.0.0.0 or ::, which never win an election.
 This makes
 .Nm mcd
@@ -139,6 +139,10 @@ a backup querier on LANs that have a multicast router.  An interface
 without an address is always in proxy mode.  The old name
 .Cm proxy-queries
 is accepted too.
+.It Cm igmp-proxy-mode on | off , mld-proxy-mode on | off
+As
+.Cm proxy-mode ,
+for one protocol only.
 .It Cm query-interval Ar SEC
 Per interface override of
 .Cm global-query-interval .

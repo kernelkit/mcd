@@ -68,10 +68,10 @@ static void ifval(int af, size_t off, uint32_t val)
 
 %token GLOBAL_QUERY_INTERVAL GLOBAL_QUERY_LAST_MEMBER_INTERVAL GLOBAL_QUERY_RESPONSE_INTERVAL
 %token GLOBAL_ROBUSTNESS
-%token <num> QUERY_INTERVAL RESPONSE_INTERVAL LAST_MEMBER_INTERVAL ROBUSTNESS MRD
+%token <num> QUERY_INTERVAL RESPONSE_INTERVAL LAST_MEMBER_INTERVAL ROBUSTNESS MRD PROXY_QUERIER
 %token ROUTER_TIMEOUT ROUTER_ALERT TOPOLOGY_QUERY MRD_INTERVAL INCLUDE
 %token NO PHYINT
-%token DISABLE ENABLE IGMPV1 IGMPV2 IGMPV3 STATIC_GROUP PROXY_QUERIER
+%token DISABLE ENABLE IGMPV1 IGMPV2 IGMPV3 STATIC_GROUP
 %token MLDV1 MLDV2 IGMP MLD
 %token VLAN
 %token <num> BOOLEAN
@@ -182,7 +182,8 @@ ifmods	: /* empty */
 
 ifmod	: DISABLE		{ ifset(AF_UNSPEC, IFIF_DISABLED, 0); }
 	| ENABLE		{ ifset(AF_UNSPEC, 0, IFIF_DISABLED); }
-	| PROXY_QUERIER		{ ifset(AF_UNSPEC, IFIF_PROXY_QUERIER, 0); }
+	| PROXY_QUERIER		{ ifset($1, IFIF_PROXY_QUERIER, 0); }
+	| PROXY_QUERIER BOOLEAN	{ ifset($1, $2 ? IFIF_PROXY_QUERIER : 0, $2 ? 0 : IFIF_PROXY_QUERIER); }
 	| IGMPV1		{ ifi->ifi_compat = GEN_V1; }
 	| IGMPV2		{ ifi->ifi_compat = GEN_V2; }
 	| IGMPV3		{ ifi->ifi_compat = GEN_V3; }
@@ -365,6 +366,8 @@ static struct keyword {
 	{ "static-group",	STATIC_GROUP, 0 }, /* compat */
 	{ "proxy-queries",	PROXY_QUERIER, 0}, /* compat */
 	{ "proxy-mode",		PROXY_QUERIER, 0},
+	{ "igmp-proxy-mode",	PROXY_QUERIER, 0},
+	{ "mld-proxy-mode",	PROXY_QUERIER, 0},
 	{ NULL,			0, 0 }
 };
 
