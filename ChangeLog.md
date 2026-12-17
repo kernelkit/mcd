@@ -3,7 +3,7 @@ Change Log
 
 All relevant, user visible, changes are documented in this file.
 
-[UNRELEASED][]
+[v3.3][UNRELEASED]
 --------------
 
 ### Changes
@@ -387,6 +387,7 @@ Limited IGMPv1/v2/v3 querier with hard-coded query interval, etc.  Put
 interfaces in a .conf file, whitespace separated to enable querier.
 
 [UNRELEASED]: https://github.com/kernelkit/mcd/compare/v3.2...HEAD
+[v3.3]:       https://github.com/kernelkit/mcd/compare/v3.2...v3.3
 [v3.2]:       https://github.com/kernelkit/mcd/compare/v3.1...v3.2
 [v3.1]:       https://github.com/kernelkit/mcd/compare/v3.0...v3.1
 [v3.0]:       https://github.com/kernelkit/mcd/compare/v2.4...v3.0
